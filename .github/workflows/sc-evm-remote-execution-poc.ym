@@ -1,0 +1,64 @@
+name: SC-EVM Remote Execution POC
+
+on:
+  push:
+    branches:
+      - automation/sc-evm-remote-execution-poc
+
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Optional identifier supplied by the orchestrator
+        required: false
+        type: string
+        default: manual-poc
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sc-evm-remote-execution-poc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inspect:
+    name: Read-only repository inspection
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Inspect runner and repository
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "SC-EVM remote execution proof of concept"
+          echo "Event: ${GITHUB_EVENT_NAME}"
+          echo "Ref: ${GITHUB_REF}"
+          echo "Commit: $(git rev-parse HEAD)"
+          echo "Runner OS: ${RUNNER_OS}"
+          echo "Python: $(python --version 2>&1)"
+          echo "Git: $(git --version)"
+
+          echo
+          echo "Working tree status:"
+          git status --short
+
+          echo
+          echo "Top-level repository entries:"
+          find . -maxdepth 1 -mindepth 1 -printf '%f\n' | sort
+
+          {
+            echo "## SC-EVM Remote Execution POC"
+            echo
+            echo "- Result: **read-only inspection completed**"
+            echo "- Event: ${GITHUB_EVENT_NAME}"
+            echo "- Ref: ${GITHUB_REF}"
+            echo "- Commit: $(git rev-parse HEAD)"
+            echo "- Runner OS: ${RUNNER_OS}"
+          } >> "${GITHUB_STEP_SUMMARY}"
