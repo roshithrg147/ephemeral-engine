@@ -1,4 +1,5 @@
 name: SC-EVM Remote Execution POC
+run-name: SC-EVM Remote Execution POC - ${{ inputs.request_id || github.run_id }}
 
 on:
   push:
